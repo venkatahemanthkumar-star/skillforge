@@ -26,7 +26,7 @@ app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 240, standardHeaders: true, legacyHeaders: false }));
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
-const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 };
+const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: (process.env.NODE_ENV === 'production' ? 'none' : 'lax') as 'none' | 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 };
 const tokenSecret = () => process.env.JWT_SECRET ?? '';
 const setSession = (res: express.Response, id: Types.ObjectId) => res.cookie('skillforge_token', jwt.sign({ sub: id.toString() }, tokenSecret(), { expiresIn: '7d', algorithm: 'HS256', issuer: 'skillforge-api', audience: 'skillforge-web' }), cookieOptions);
 const safeUser = (u: { _id: unknown; username: string; email: string; xp: number; level: number; createdAt?: Date }) => ({ id: u._id, username: u.username, email: u.email, xp: u.xp, level: u.level, createdAt: u.createdAt });

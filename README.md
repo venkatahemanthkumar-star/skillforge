@@ -78,7 +78,7 @@ This repository includes a Vercel catch-all API function at `api/[...path].ts` a
 	- `NODE_ENV`: `production`.
 4. Redeploy after saving the project settings and environment variables.
 
-The Vercel API function reuses its MongoDB connection between warm requests and the Express server does not open a separate listener in serverless mode. Check `/api/health` on the deployed origin; it should return JSON with `database: "connected"`. MongoDB Atlas Network Access must allow connections from the Vercel runtime (for a quick deployment test, Atlas can allow `0.0.0.0/0`; for stronger isolation, use your provider's supported static-egress setup).
+The Vercel API function reuses its MongoDB connection between warm requests and the Express server does not open a separate listener in serverless mode. Check `/api/health` on the deployed origin; it should return JSON with `database: "connected"`. MongoDB Atlas Network Access must allow connections from the Vercel runtime (for a quick deployment test, Atlas can allow `0.0.0.0/0`; for stronger isolation, use your provider's supported static-egress setup). Production session cookies use `SameSite=None; Secure` to support a frontend and API on separate Vercel/Render sites.
 
 ### Other deployment hosts
 
