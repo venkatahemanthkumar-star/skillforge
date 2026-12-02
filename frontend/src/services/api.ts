@@ -1,5 +1,9 @@
 import axios from 'axios';
-const apiBaseUrl = import.meta.env.DEV ? '/api' : (import.meta.env.VITE_API_URL || '/api');
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const productionApiRoot = configuredApiUrl && !/\/api$/i.test(configuredApiUrl)
+	? `${configuredApiUrl}/api`
+	: (configuredApiUrl || '/api');
+const apiBaseUrl = import.meta.env.DEV ? '/api' : productionApiRoot;
 export const api = axios.create({ baseURL: apiBaseUrl, withCredentials: true, headers: { 'Content-Type': 'application/json' } });
 api.interceptors.response.use(response => response, error => {
 	const message = error.response?.data?.message

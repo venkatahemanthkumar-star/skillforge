@@ -74,7 +74,7 @@ This repository includes a Vercel catch-all API function at `api/[...path].ts` a
 	- `MONGODB_URI`: the Atlas URI for `skillforge_db`.
 	- `JWT_SECRET`: a fresh random secret with at least 32 characters.
 	- `FRONTEND_URL`: the production origin, for example `https://skillforge-five-black.vercel.app` (comma-separated origins are supported). A trailing slash and legacy `http` scheme are normalized for this Vercel host.
-	- `VITE_API_URL`: `/api` so the Vite-built client calls the same-origin serverless API.
+	- `VITE_API_URL`: `/api` to use the same-origin Vercel function, or `https://<your-render-service>.onrender.com/api` to use a separately hosted Express API. The client adds `/api` if an external service origin is provided without it.
 	- `NODE_ENV`: `production`.
 4. Redeploy after saving the project settings and environment variables.
 
