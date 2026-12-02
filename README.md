@@ -64,6 +64,24 @@ The automated checks cover health/protected API smoke behavior, XP/level boundar
 
 ## Deployment
 
+### Deploy the frontend and API together on Vercel
+
+This repository includes a Vercel catch-all API function at `api/[...path].ts` and `vercel.json`. In the Vercel project settings:
+
+1. Set **Root Directory** to the repository root (`.`), not `frontend`.
+2. Set **Build and Output Settings** to use the checked-in `vercel.json` (`npm run build`, output directory `frontend/dist`).
+3. Configure these Vercel environment variables for Production (and Preview if used):
+	- `MONGODB_URI`: the Atlas URI for `skillforge_db`.
+	- `JWT_SECRET`: a fresh random secret with at least 32 characters.
+	- `FRONTEND_URL`: the exact production origin, for example `https://skillforge-five-black.vercel.app`.
+	- `VITE_API_URL`: `/api` so the Vite-built client calls the same-origin serverless API.
+	- `NODE_ENV`: `production`.
+4. Redeploy after saving the project settings and environment variables.
+
+The Vercel API function reuses its MongoDB connection between warm requests and the Express server does not open a separate listener in serverless mode. Check `/api/health` on the deployed origin; it should return JSON with `database: "connected"`. MongoDB Atlas Network Access must allow connections from the Vercel runtime (for a quick deployment test, Atlas can allow `0.0.0.0/0`; for stronger isolation, use your provider's supported static-egress setup).
+
+### Other deployment hosts
+
 Set production secrets in the hosting provider, use an Atlas production database and HTTPS, run `npm run build`, serve `frontend/dist` through a static host/CDN, and run the compiled backend with `npm --workspace backend run start`. Configure the static host to fall back to `index.html` for React Router paths. Set `FRONTEND_URL` to the exact deployed frontend origin and `VITE_API_URL` to the public API origin before building the frontend.
 
 ## Screenshots

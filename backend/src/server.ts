@@ -156,7 +156,14 @@ app.get('/api/users/dashboard-stats', requireAuth, asyncHandler(async (req, res)
 const achievementCatalog = [
   ['first-victory','First Victory','Complete your first quiz','🏁',25],['perfect-ten','Perfect Ten','Get all 10 answers right','💯',50],['speed-master','Speed Master','Finish a quiz in two minutes','⚡',35],['cyber-expert','Cyber Expert','Score 8+ in Cybersecurity','🛡️',40],['programming-pro','Programming Pro','Score 8+ in Programming','⌘',40],['quiz-warrior','Quiz Warrior','Complete 10 quizzes','⚔️',100],['quiz-champion','50 Quiz Champion','Complete 50 quizzes','🏆',250],['difficult-master','Difficult Mode Master','Score 8+ on Difficult','🔥',75]
 ];
-app.get('/api/gaming/achievements', requireAuth, asyncHandler(async (req, res) => { const user = await User.findById((req as AuthedRequest).userId).select('achievements'); const earned = new Map((user?.achievements ?? []).map(a => [a.key, a.unlockedAt])); return res.json({ success: true, data: achievementCatalog.map(([key,name,description,icon,xpReward]) => ({ key,name,description,icon,xpReward,unlocked: earned.has(String(key)),unlockedAt: earned.get(String(key)) ?? null })) }); }));
+app.get('/api/gaming/achievements', requireAuth, asyncHandler(async (req, res) => {
+  const user = await User.findById((req as AuthedRequest).userId).select('achievements');
+  const earned = new Map<string, Date | null>();
+  for (const achievement of user?.achievements ?? []) {
+    if (achievement.key) earned.set(achievement.key, achievement.unlockedAt ?? null);
+  }
+  return res.json({ success: true, data: achievementCatalog.map(([key,name,description,icon,xpReward]) => ({ key,name,description,icon,xpReward,unlocked: earned.has(String(key)),unlockedAt: earned.get(String(key)) ?? null })) });
+}));
 app.get('/api/gaming/progression', requireAuth, asyncHandler(async (req, res) => { const user = await User.findById((req as AuthedRequest).userId).select('xp level'); if (!user) return fail(res, 404, 'Player not found.'); return res.json({ success: true, data: { ...xpProgress(user.xp), totalXp: user.xp, levelNames: LEVELS } }); }));
 app.get('/api/gaming/leaderboard', requireAuth, asyncHandler(async (req, res) => {
   const period = ['global','weekly','monthly'].includes(String(req.query.period)) ? String(req.query.period) : 'global'; const page = Math.max(1, Number(req.query.page) || 1); const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
@@ -195,7 +202,7 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 });
 
 export default app;
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && process.env.VERCEL !== '1') {
   const port = Number(process.env.PORT) || 5000;
   if (!tokenSecret() || tokenSecret().length < 32) throw new Error('Set JWT_SECRET to a random secret of at least 32 characters.');
   void connectDatabase().then(() => app.listen(port, () => console.info(`SkillForge API ready on port ${port}`))).catch(error => { console.error('Database connection failed:', error); process.exit(1); });
