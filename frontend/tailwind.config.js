@@ -1,0 +1,1 @@
+export default { content: ['./index.html', './src/**/*.{ts,tsx}'], theme: { extend: { colors: { forge: { bg: '#080812', panel: '#111126', card: '#191936', purple: '#9333EA', violet: '#A855F7', blue: '#3B82F6', cyan: '#22D3EE' } }, boxShadow: { neon: '0 0 32px rgba(147,51,234,.25)' } } }, plugins: [] };
