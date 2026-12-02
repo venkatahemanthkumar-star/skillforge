@@ -10,6 +10,7 @@ import jwt from 'jsonwebtoken';
 import mongoose, { Types } from 'mongoose';
 import { z } from 'zod';
 import { connectDatabase } from './config/db.js';
+import { allowedFrontendOrigins, isAllowedFrontendOrigin } from './config/cors.js';
 import { categories, difficulties, Quiz, QuizAttempt, Result, User } from './models/index.js';
 import { requireAuth, type AuthedRequest } from './middleware/auth.js';
 import { asyncHandler } from './utils/asyncHandler.js';
@@ -19,7 +20,8 @@ import { loginSchema, profileSchema, registerSchema, submitSchema } from './vali
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:5173', credentials: true }));
+const frontendOrigins = allowedFrontendOrigins();
+app.use(cors({ origin: (origin, callback) => callback(null, isAllowedFrontendOrigin(origin, frontendOrigins)), credentials: true }));
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 240, standardHeaders: true, legacyHeaders: false }));
