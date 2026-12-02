@@ -69,7 +69,7 @@ The automated checks cover health/protected API smoke behavior, XP/level boundar
 This repository includes a Vercel catch-all API function at `api/[...path].ts` and `vercel.json`. In the Vercel project settings:
 
 1. Set **Root Directory** to the repository root (`.`), not `frontend`.
-2. Set **Build and Output Settings** to use the checked-in `vercel.json` (`npm run build`, output directory `frontend/dist`).
+2. Set **Build and Output Settings** to use the checked-in `vercel.json` (`npm run build`, output directory `dist`). The frontend build emits to the repository-level `dist/` folder to match the existing Vercel output setting.
 3. Configure these Vercel environment variables for Production (and Preview if used):
 	- `MONGODB_URI`: the Atlas URI for `skillforge_db`.
 	- `JWT_SECRET`: a fresh random secret with at least 32 characters.
@@ -82,7 +82,7 @@ The Vercel API function reuses its MongoDB connection between warm requests and 
 
 ### Other deployment hosts
 
-Set production secrets in the hosting provider, use an Atlas production database and HTTPS, run `npm run build`, serve `frontend/dist` through a static host/CDN, and run the compiled backend with `npm --workspace backend run start`. Configure the static host to fall back to `index.html` for React Router paths. Set `FRONTEND_URL` to the exact deployed frontend origin and `VITE_API_URL` to the public API origin before building the frontend.
+Set production secrets in the hosting provider, use an Atlas production database and HTTPS, run `npm run build`, serve the frontend bundle from the repository-level `dist/` directory through a static host/CDN, and run the compiled backend with `npm --workspace backend run start`. Configure the static host to fall back to `index.html` for React Router paths. Set `FRONTEND_URL` to the exact deployed frontend origin and `VITE_API_URL` to the public API origin before building the frontend.
 
 ## Screenshots
 
